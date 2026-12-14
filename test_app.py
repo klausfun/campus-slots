@@ -1,14 +1,3 @@
-import pytest
-
-from app import app
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.setitem(app.config, "DATABASE", str(tmp_path / "test.db"))
-    return app.test_client()
-
-
 SLOT = dict(
     day="2026-12-17", room="А-101", start="09:00", end="10:00", title="Практика"
 )
