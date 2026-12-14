@@ -7,7 +7,7 @@ select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
 [tool.coverage.run]
 branch = true
 source = ["."]
-omit = ["test*.py", "tests/*", "tools/*", "*/site-packages/*", ".venv/*"]
+omit = ["test*.py", "conftest.py", "tests/*", "tools/*", "*/site-packages/*", ".venv/*"]
 
 [tool.coverage.report]
 precision = 2
