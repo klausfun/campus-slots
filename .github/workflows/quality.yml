@@ -8,8 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
@@ -18,7 +18,7 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: python tools/check.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: coverage
           path: coverage.xml
@@ -26,7 +26,7 @@ jobs:
       - run: docker compose up -d --build --wait app
       - run: python -m pip install playwright==1.55.0
       - run: python tools/browser_smoke.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: browser
           path: schedule.png
