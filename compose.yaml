@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${PORT:-8039}:8000"
+    volumes:
+      - schedule:/data
+  dev:
+    profiles: [dev]
+    build:
+      context: .
+      target: dev
+    ports:
+      - "127.0.0.1:${DEV_PORT:-8040}:8000"
+    volumes:
+      - .:/srv
+      - dev-schedule:/data
+volumes:
+  schedule:
+  dev-schedule:
