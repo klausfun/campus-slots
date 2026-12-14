@@ -9,7 +9,9 @@ def client(tmp_path, monkeypatch):
     return app.test_client()
 
 
-SLOT = dict(day="2026-12-17", room="А-101", start="09:00", end="10:00", title="Практика")
+SLOT = dict(
+    day="2026-12-17", room="А-101", start="09:00", end="10:00", title="Практика"
+)
 URL = "/api/bookings"
 
 
