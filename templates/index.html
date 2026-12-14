@@ -1,41 +1,61 @@
 <!doctype html>
 <html lang="ru">
-<meta charset="utf-8">
-<title>Campus Slots</title>
-<h1>Расписание кампуса</h1>
-<form>
-  <input name="day" type="date" required>
-  <select name="room">{% for room in rooms %}<option>{{ room }}</option>{% endfor %}</select>
-  <input name="start" type="time" min="08:00" max="19:30" step="1800" required>
-  <input name="end" type="time" min="08:30" max="20:00" step="1800" required>
-  <input name="title" placeholder="Тема" maxlength="80" required>
-  <button>Забронировать</button>
-</form>
-<p role="status"></p>
-<ul></ul>
-<script>
-const form = document.querySelector("form");
-form.day.valueAsDate = new Date();
-async function load() {
-  const data = await fetch("/api/bookings?day=" + form.day.value);
-  const list = document.querySelector("ul");
-  list.replaceChildren();
-  for (const slot of await data.json()) {
-    const item = document.createElement("li");
-    item.textContent = [slot.start, slot.end, slot.room, slot.title].join(" ");
-    list.append(item);
-  }
-}
-form.day.onchange = load;
-form.onsubmit = async event => {
-  event.preventDefault();
-  const response = await fetch("/api/bookings", {
-    method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify(Object.fromEntries(new FormData(form)))
-  });
-  document.querySelector("p").textContent = (await response.json()).error || "Готово";
-  await load();
-};
-load();
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Campus Slots · Расписание</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='schedule.js') }}"></script>
+</head>
+<body>
+<header><strong>Campus<span>Slots</span></strong><span>Учебный кампус</span></header>
+<main>
+  <section class="top">
+    <div><h1>Расписание</h1><p>Время кампуса с 08:00 до 20:00</p></div>
+    <div class="dates">
+      <button id="back" aria-label="Предыдущий день">‹</button>
+      <input id="day" type="date" aria-label="Дата занятий" min="0001-01-01" max="9999-12-31" required>
+      <button id="next" aria-label="Следующий день">›</button>
+      <button id="today">Сегодня</button>
+    </div>
+  </section>
+  <div class="columns">
+    <section>
+      <div class="sheet">
+        <h2>Занятость по часам</h2>
+        <p>Выберите свободные полчаса в расписании</p>
+        <div class="scroller">
+          <div class="grid">
+            <div></div>
+            {% for t in times[:-1:2] %}<small>{{ t[:2] }}</small>{% endfor %}
+            {% for room, kind in rooms.items() %}
+            <div class="room">{{ room }}<small>{{ kind }}</small></div>
+            {% for t in times[:-1] %}
+            <button class="slot" data-room="{{ room }}" data-time="{{ t }}" disabled
+              aria-label="{{ room }} в {{ t }}"></button>
+            {% endfor %}
+            {% endfor %}
+          </div>
+        </div>
+        <div class="legend"><span>Свободно</span><span>Занято</span><span>Выбрано</span></div>
+      </div>
+      <h2 class="list-heading">Занятия на день</h2>
+      <div id="items" aria-live="polite">Загрузка…</div>
+    </section>
+    <form class="sheet">
+      <h2>Новая бронь</h2>
+      <p id="when"></p>
+      <label>Ресурс<select name="room">{% for room, kind in rooms.items() %}
+        <option value="{{ room }}">{{ kind }} {{ room }}</option>{% endfor %}</select></label>
+      <div class="hours">
+        <label>Начало<select name="start">{% for t in times[:-1] %}<option>{{ t }}</option>{% endfor %}</select></label>
+        <label>Конец<select name="end">{% for t in times[1:] %}<option>{{ t }}</option>{% endfor %}</select></label>
+      </div>
+      <label>Тема занятия<input name="title" required maxlength="80" placeholder="Например, алгоритмы"></label>
+      <button class="submit" disabled>Забронировать</button>
+      <div role="status"></div>
+    </form>
+  </div>
+</main>
+</body>
 </html>
