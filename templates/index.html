@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Campus Slots</title>
+<h1>Расписание кампуса</h1>
+<form>
+  <input name="day" type="date" required>
+  <select name="room">{% for room in rooms %}<option>{{ room }}</option>{% endfor %}</select>
+  <input name="start" type="time" min="08:00" max="19:30" step="1800" required>
+  <input name="end" type="time" min="08:30" max="20:00" step="1800" required>
+  <input name="title" placeholder="Тема" maxlength="80" required>
+  <button>Забронировать</button>
+</form>
+<p role="status"></p>
+<ul></ul>
+<script>
+const form = document.querySelector("form");
+form.day.valueAsDate = new Date();
+async function load() {
+  const data = await fetch("/api/bookings?day=" + form.day.value);
+  const list = document.querySelector("ul");
+  list.replaceChildren();
+  for (const slot of await data.json()) {
+    const item = document.createElement("li");
+    item.textContent = [slot.start, slot.end, slot.room, slot.title].join(" ");
+    list.append(item);
+  }
+}
+form.day.onchange = load;
+form.onsubmit = async event => {
+  event.preventDefault();
+  const response = await fetch("/api/bookings", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(Object.fromEntries(new FormData(form)))
+  });
+  document.querySelector("p").textContent = (await response.json()).error || "Готово";
+  await load();
+};
+load();
+</script>
+</html>
